@@ -22,11 +22,8 @@ const STATE_NAME = Object.fromEntries(geo.states.map((s) => [s.abbr, s.name]));
 
 /** Ohio first, then the other states A–Z. Whoever held the seat on that date, back to 2000-01-01. */
 export function membersOn(asOf: string, abbr: string | null): { abbr: string; name: string; members: Member[] }[] {
-  const live = MEMBERS.filter((m) => {
-    if (m.start > asOf) return false;
-    if (asOf < m.end) return true;
-    return Boolean(m.note) && asOf < "2027-01-03";
-  });
+  // A note must not keep a member visible after end, or an incumbent and a later-sworn successor could appear together.
+  const live = MEMBERS.filter((m) => m.start <= asOf && asOf < m.end);
   const pool = abbr ? live.filter((m) => m.abbr === abbr) : live;
   const order = new Map<string, Member[]>();
   for (const m of pool) {
