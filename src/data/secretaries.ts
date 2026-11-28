@@ -58,7 +58,7 @@ export const SECRETARIES: Secretary[] = [
   { abbr: "SC", name: "Mark Hammond", party: "R", start: "2003-01-15", url: SRC },
   { abbr: "SD", name: "Monae Johnson", party: "R", start: "2022-12-05", url: SRC },
   { abbr: "TN", name: "Tre Hargett", party: "R", start: "2009-01-15", url: SRC },
-  { abbr: "TX", name: "Robert Howden", party: "R", start: "2026-07-17", note: "Acting.", url: SRC },
+  { abbr: "TX", name: "Robert S. Howden", party: "R", start: "2026-07-17", url: "https://www.sos.state.tx.us/about/sosbio.shtml" },
   { abbr: "VT", name: "Sarah Copeland-Hanzas", party: "D", start: "2023-01-05", url: SRC },
   { abbr: "VA", name: "Candi King", party: "D", start: "2026-01-17", url: SRC },
   { abbr: "WA", name: "Steve Hobbs", party: "D", start: "2021-11-22", url: SRC },
