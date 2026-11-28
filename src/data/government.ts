@@ -265,7 +265,7 @@ const PLACES: Place[] = [
   place("phoenix-az", "Phoenix", "AZ", "Maricopa", "04013", 33.4484, -112.074, ["85003", "85004"], 3, "Kate Gallego", "D", "2019-03-21", "2029-01-01", "https://www.phoenix.gov/mayor", "Phoenix Union High School District", "https://www.pxu.org", [
     { id: "valley-metro", title: "Valley Metro", note: "Regional transit. The board is appointed.", url: "https://www.valleymetro.org" },
   ]),
-  place("san-francisco-ca", "San Francisco", "CA", "San Francisco", "06075", 37.7793, -122.4193, ["94102", "94103"], 11, "Daniel Lurie", "D", "2025-01-08", "2029-01-08", "https://sf.gov/departments/mayors-office", "San Francisco Unified School District", "https://www.sfusd.edu", [
+  place("san-francisco-ca", "San Francisco", "CA", "San Francisco", "06075", 37.7793, -122.4193, ["94102", "94103"], 11, "Daniel Lurie", "D", "2025-01-08", "2029-01-08", "https://www.sf.gov/departments--office-mayor", "San Francisco Unified School District", "https://www.sfusd.edu", [
     { id: "sfmta", title: "San Francisco Municipal Transportation Agency", note: "Transit and streets. The board is appointed.", url: "https://www.sfmta.com" },
   ]),
   place("denver-co", "Denver", "CO", "Denver", "08031", 39.7392, -104.9903, ["80202", "80203"], 1, "Mike Johnston", "D", "2023-07-17", "2027-07-17", "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Mayors-Office", "Denver Public Schools", "https://www.dpsk12.org", [
