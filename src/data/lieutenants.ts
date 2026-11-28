@@ -52,6 +52,8 @@ export const LIEUTENANTS: Lieutenant[] = [
   { abbr: "MT", name: "Kristen Juras", party: "R", start: "2021-01-04", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
   { abbr: "NE", name: "Joe Kelly", party: "R", start: "2023-01-05", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
   { abbr: "NV", name: "Stavros Anthony", party: "R", start: "2023-01-02", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
+  { abbr: "NJ", name: "Dale Caldwell", party: "D", start: "2026-01-20", end: "2026-09-25", title: "Lieutenant governor", note: "Resigned September 25, 2026. The office was vacant until November 9, 2026.", url: "https://www.nj.gov/governor/news/2026/20260925b.shtml" },
+  { abbr: "NJ", name: "Shirley U. Emehelu", party: "D", start: "2026-11-09", end: "2099-01-01", title: "Lieutenant governor", url: "https://www.nj.gov/governor/admin/ltgovernor/" },
   { abbr: "NM", name: "Howie Morales", party: "D", start: "2019-01-01", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
   { abbr: "NY", name: "Antonio Delgado", party: "D", start: "2022-05-25", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
   { abbr: "NC", name: "Rachel Hunt", party: "D", start: "2025-01-01", end: "2099-01-01", title: "Lieutenant governor", url: SRC },
@@ -92,7 +94,6 @@ export function lieutenantOn(asOf: string, abbr: string): Lieutenant | null {
 export function lieutenantBlank(asOf: string, abbr: string): BlankReason | null {
   if (NO_LIEUTENANT.has(abbr) || lieutenantOn(asOf, abbr)) return null;
   if (asOf < PUBLIC_EXEC_FLOOR) return "unpublished";
-  if (abbr === "NJ" && asOf >= "2026-11-05") return "vacant";
   const rows = LIEUTENANTS.filter((r) => r.abbr === abbr).sort((a, b) => a.start.localeCompare(b.start));
   for (let i = 0; i < rows.length - 1; i++) {
     const left = rows[i];

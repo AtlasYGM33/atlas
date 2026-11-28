@@ -45,7 +45,7 @@ export const SECRETARIES: Secretary[] = [
   { abbr: "NE", name: "Bob Evnen", party: "R", start: "2019-01-10", url: SRC },
   { abbr: "NV", name: "Cisco Aguilar", party: "D", start: "2023-01-02", url: SRC },
   { abbr: "NH", name: "David Scanlan", party: "R", start: "2022-01-10", url: SRC },
-  { abbr: "NJ", name: "Shirley Emehelu", party: "D", start: "2026-09-25", note: "Acting.", url: SRC },
+  { abbr: "NJ", name: "Shirley U. Emehelu", party: "D", start: "2026-09-25", note: "Acting from September 25, 2026. Assumed office as Lieutenant Governor and Secretary of State on November 9, 2026.", url: "https://www.nj.gov/state/" },
   { abbr: "NM", name: "Maggie Toulouse Oliver", party: "D", start: "2016-12-09", url: SRC },
   { abbr: "NY", name: "Walter Mosley", party: "D", start: "2024-05-22", url: SRC },
   { abbr: "NC", name: "Elaine Marshall", party: "D", start: "1997-01-03", url: SRC },
