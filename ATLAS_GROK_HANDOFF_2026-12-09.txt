@@ -169,3 +169,26 @@ Implementation on branch ui/name-first-party-labels:
 - No production changes; branch only.
 - Tests/typecheck/build have not yet been executed.
 - Preserve existing source links, names, status labels, and data; this is a display-formatting change only.
+
+
+POST-DEPLOYMENT AUDIT — 2026-12-09
+User confirmed the updated Atlas application is live. GitHub independently confirms PR #3 (name-first party labels) and PR #2 (runtime clock correction) are merged to main. Latest main merge commit observed: 568cce60e73ae258b19b9cf8dbcd80346f698d8b. Vercel commit status for that merge is SUCCESS; no GitHub Actions push workflow runs were returned. Browser access to atlasygm.grok.me was not available to this audit, so no independent visual/runtime production check is claimed.
+
+CODE REVIEW FINDINGS
+1. Name-first party formatting was not yet complete on main. Inspector Results cards still rendered {winnerParty} before {winner}; search suggestions for candidates, governors, lieutenant governors, secretaries of state, and called winners still placed party before the name in the secondary hint. This branch completes those remaining display paths using the shared personPartyLabel helper.
+2. Runtime clock logic is present: getLivePulse derives the UTC date at request time; AtlasApp polls it every 20 seconds and updates the selected date while follow mode is enabled. DEFAULT_AS_OF remains 2026-10-25 as a stable initial/verified snapshot fallback; the History control intentionally returns to that snapshot. Verify that this behavior is clearly labeled in the UI and that a failed live-pulse request does not leave the user believing the stale snapshot is live.
+3. Civic data includes a dated 2026 election/results snapshot and explicitly states that called winners are not sworn in until the applicable term starts. Preserve that distinction; do not treat news calls as certified results or officeholders.
+4. README documents a deliberate geometry limitation: House district shapes represent the 119th Congress and are not historically versioned when the timeline is moved to older dates. Keep this disclosure visible; historical boundary versions belong in a separate data/geometry workstream.
+5. The existing package test script includes civic-date and person-party-label tests. These tests, typecheck, and production build have not been executed by this audit. Vercel's commit status alone is not proof that all test suites ran.
+6. Branch atl-4-verified-high-fixes is stale/diverged from main (6 commits ahead, 22 behind; changes touch six civic-data files). Do not merge it wholesale. Review each proposed data delta against primary sources and current main before reuse.
+
+POLISH BRANCH
+Branch: polish/name-first-results-and-search
+Changes: apply Name [PARTY-JURISDICTION] consistently to called-result cards and search suggestions for candidates and state officials. No data records changed. No production deployment made. Validation still required: npm test; npm run typecheck; npm run build; then manual UI checks for candidate search, official search, and results cards.
+
+NEXT AUDIT TARGETS
+- Map/inspector/camera synchronization: reproduce state selection, search, county selection, clearing, and browser back/forward behavior. The prior screen recording showed map and inspector geography differing; this remains a candidate issue, not a confirmed defect.
+- Timeline/live status: test first render, pulse success/failure, paused historical date, Now/Live, UTC midnight rollover, and verified snapshot action.
+- Source/provenance: inspect whether every person/result/vacancy row links to a claim-specific official source and effective date; general homepage links are not sufficient evidence for individual claims.
+- Accessibility/responsive: keyboard navigation, focus visibility, touch target sizes, narrow viewport inspector behavior, map labels, and contrast.
+- Deployment: confirm Vercel production alias and live commit after the next merge; current Vercel status is success for the main merge commit only.
