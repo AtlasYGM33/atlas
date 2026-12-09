@@ -146,3 +146,26 @@ The user supplied two more 1536x1024 visual references:
 2. AtlasYGM personal workspace/dashboard concept: Notion knowledge hub, Trello organization, Atlas v2.5 vision, quick access, study plan, and learning/business/personal project context.
 
 Together with the two earlier references (Atlas product evolution overview and public Atlas app interface concept), these images form a growing visual reference set. The user has not yet specified whether the next task is critique, requirements extraction, comparison, or implementation. Ask what outcome they want before making design or code changes. Treat the personal workspace/dashboard image as a separate concept from the public-facing Atlas application unless the user says otherwise.
+
+
+UI REQUIREMENT — PERSON-FIRST PARTY LABELS (2026-12-09)
+User feedback: party affiliation currently appears before candidate/elected official names (examples: "R Donald Trump", "D Joyce Beatty"). The requested presentation is name first, followed by party and jurisdiction in brackets:
+- Donald Trump [R-US]
+- Joyce Beatty [D-OH]
+
+Requirement:
+- Apply consistently to presidents, vice presidents, governors, state officials, members of Congress, candidates, and other officeholders wherever a sourced party affiliation exists.
+- Use the person's name as the primary text; append [PARTY-JURISDICTION].
+- Use US for federal/national offices and the relevant state/territory abbreviation for state-level officials and candidates.
+- Do not invent party labels for judges, nonpartisan offices, or records with no party data.
+- Normalize common party values (e.g. Democrat/Democratic -> D; Republican -> R; Independent -> I) for compact labels.
+
+Implementation on branch ui/name-first-party-labels:
+- Added src/lib/person-party-label.ts as the shared formatting helper.
+- Updated Inspector.tsx across archive executive, offices, candidate, governor, lieutenant governor, secretary of state, and congressional member displays.
+- Updated GovernmentPanel.tsx for federal and local/state office rows.
+- Added src/lib/person-party-label.test.ts and included it in npm test.
+- Example expected output: "Donald Trump [R-US]" and "Joyce Beatty [D-OH]".
+- No production changes; branch only.
+- Tests/typecheck/build have not yet been executed.
+- Preserve existing source links, names, status labels, and data; this is a display-formatting change only.
