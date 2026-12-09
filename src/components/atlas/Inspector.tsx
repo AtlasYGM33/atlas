@@ -629,12 +629,12 @@ function Overview({
           <ul className="who">
             <li>
               <span>President</span>
-              <strong>{admin.party} {admin.president}</strong>
+              <strong>{personPartyLabel(admin.president, admin.party, "US")}</strong>
               <em>{admin.note}</em>
             </li>
             <li>
               <span>Vice president</span>
-              <strong>{admin.party} {admin.vice}</strong>
+              <strong>{personPartyLabel(admin.vice, admin.party, "US")}</strong>
             </li>
             {gov ? (
               <li>
@@ -766,7 +766,7 @@ function Offices({
                 <li>
                   <span>Governor</span>
                   <strong>
-                    <a href={gov.url} target="_blank" rel="noreferrer">{gov.party} {gov.name}</a>
+                    <a href={gov.url} target="_blank" rel="noreferrer">{personPartyLabel(gov.name, gov.party, g.abbr)}</a>
                   </strong>
                   <em>Since {formatSlash(gov.start)}</em>
                 </li>
