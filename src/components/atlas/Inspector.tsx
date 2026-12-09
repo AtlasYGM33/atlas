@@ -718,7 +718,7 @@ function Results({
       {rows.map((r) => (
         <article key={r.id} className="card static">
           <p className="kicker">{r.abbr} · {r.office}</p>
-          <h3>{r.winnerParty} {r.winner}</h3>
+          <h3>{personPartyLabel(r.winner, r.winnerParty, r.abbr)}</h3>
           <p>Incumbent {r.incumbent}</p>
           <p>{r.note}</p>
           <button type="button" className="textish" onClick={() => onOpen(r.abbr)}>
