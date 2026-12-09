@@ -954,27 +954,27 @@ function buildHits(query: string): Hit[] {
   }
   for (const p of PEOPLE) {
     if (p.name.toLowerCase().includes(q)) {
-      hits.push({ id: p.id, label: p.name, hint: `${p.party} · ${p.race}`, abbr: p.abbr, seat: p.race === "TX-23" ? "tx-23" : "fl-20" });
+      hits.push({ id: p.id, label: personPartyLabel(p.name, p.party, p.abbr), hint: p.race, abbr: p.abbr, seat: p.race === "TX-23" ? "tx-23" : "fl-20" });
     }
   }
   for (const g of GOVERNORS) {
     if (g.name.toLowerCase().includes(q) || g.short.toLowerCase().includes(q)) {
-      hits.push({ id: `gov-${g.abbr}`, label: g.name, hint: `${g.party} · Governor · ${g.abbr}`, abbr: g.abbr });
+      hits.push({ id: `gov-${g.abbr}`, label: personPartyLabel(g.name, g.party, g.abbr), hint: "Governor", abbr: g.abbr });
     }
   }
   for (const lg of LIEUTENANTS) {
     if (lg.name.toLowerCase().includes(q)) {
-      hits.push({ id: `lg-${lg.abbr}-${lg.start}`, label: lg.name, hint: `${lg.party} · ${lg.title} · ${lg.abbr}`, abbr: lg.abbr });
+      hits.push({ id: `lg-${lg.abbr}-${lg.start}`, label: personPartyLabel(lg.name, lg.party, lg.abbr), hint: lg.title, abbr: lg.abbr });
     }
   }
   for (const s of SECRETARIES) {
     if (s.name.toLowerCase().includes(q)) {
-      hits.push({ id: `sos-${s.abbr}`, label: s.name, hint: `${s.party} · Secretary of State · ${s.abbr}`, abbr: s.abbr });
+      hits.push({ id: `sos-${s.abbr}`, label: personPartyLabel(s.name, s.party, s.abbr), hint: "Secretary of State", abbr: s.abbr });
     }
   }
   for (const r of RESULTS) {
     if (r.winner.toLowerCase().includes(q) || r.incumbent.toLowerCase().includes(q)) {
-      hits.push({ id: `res-${r.id}`, label: r.winner, hint: `${r.winnerParty} · called · ${r.office} · ${r.abbr}`, abbr: r.abbr });
+      hits.push({ id: `res-${r.id}`, label: personPartyLabel(r.winner, r.winnerParty, r.abbr), hint: `Called · ${r.office}`, abbr: r.abbr });
     }
   }
   for (const j of matchJustices(q, 5)) {
