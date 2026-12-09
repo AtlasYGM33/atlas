@@ -58,3 +58,18 @@ NEXT STEPS
 3. Open the deployed Atlas application and confirm the live date, headline, and TODAY timeline marker reflect the current UTC date.
 4. If production is stale, inspect the deployment pipeline and runtime live-pulse response before changing code.
 5. Treat Atlas Time API integration as a separate contract-driven follow-up; do not invent an endpoint.
+
+
+SCOPE / PRIORITY UPDATE (USER CONFIRMED)
+The user is still in the initial stages of improving, building, and hosting the website. Do NOT prioritize or begin Atlas Time API work at this stage.
+Current focus:
+1. Preserve Atlas v1.2 and its existing working functionality.
+2. Improve and stabilize the existing public application.
+3. Get the current Vite/React application building reliably.
+4. Establish hosting/deployment and then connect the custom domain when ready.
+5. Keep atlas-data separate and protected; historical archive work remains a distinct data/product track.
+6. Defer Atlas Beyond expansion until the core app is stable and hosted.
+7. Defer atlas-time completely unless the user explicitly reopens that workstream.
+
+Operating rule:
+Prefer small, verifiable improvements to the existing app. Avoid introducing new infrastructure, APIs, or architectural complexity while the user is still getting the initial website build and hosting process established. Do not assume production hosting is complete.
