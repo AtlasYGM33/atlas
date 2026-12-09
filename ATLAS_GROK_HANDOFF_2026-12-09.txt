@@ -97,3 +97,27 @@ This is an architectural routing rule, NOT an instruction to start every workstr
 
 Decision rule: implement in atlas when it is core application behavior; route durable historical datasets and provenance to atlas-data; route shared time/update automation to atlas-time; route optional expanded product capabilities to atlas-beyond. If uncertain, explain the trade-off and recommend an owner rather than silently placing it in atlas.
 
+
+
+AUTHORITATIVE FOUR-REPOSITORY DEFINITIONS (USER CLARIFICATION)
+These definitions come directly from the user and supersede any broader or inferred descriptions above.
+
+1. Atlas (repository: atlas)
+   The public-facing app. This is the core Atlas application and the immediate website build/hosting focus.
+
+2. Atlas Data (repository: atlas-data)
+   The archive. This is the historical/archive data asset and the intended monetizable revenue source ($$). Keep it distinct from the public app and protect its private data.
+
+3. Atlas Beyond (repository: atlas-beyond)
+   Additional types of data worth having that were not planned out during either the MVP specifications or the full-feature specifications. It is an expansion data repository, not a generic bucket for every optional application feature.
+
+4. Atlas Time (repository: atlas-time)
+   The API. This is the fourth repository and was created yesterday relative to the user's clarification on 2026-12-09 (i.e. 2026-12-08). Its role is the Atlas time-aware API.
+
+Repository routing:
+- Public app functionality belongs in Atlas.
+- Historical/archive material intended for the archive belongs in Atlas Data.
+- Valuable additional data omitted from the MVP and full-feature specs belongs in Atlas Beyond.
+- Time-aware API functionality belongs in Atlas Time.
+
+Continue focusing execution on the user's current website build/hosting work, while flagging relevant opportunities for any of the other three repositories when they arise. Do not redefine these repositories as generic workstreams or collapse their distinct purposes. Ask before making cross-repository changes.
