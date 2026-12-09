@@ -14,6 +14,7 @@ import {
 } from "@/data/government";
 import { countyHeading, gazetteerLine, isGazetteerState, ohioByLetter, ohioByPlaceId, ohioKindLabel, placeStateName, placeWhere, verifiedPlaceId } from "@/data/ohio";
 import { formatSlash } from "@/data/civic";
+import { personPartyLabel } from "@/lib/person-party-label";
 
 const LEVEL: Record<string, string> = {
   federal: "Federal",
@@ -76,8 +77,7 @@ export function GovernmentPanel({
                     {o.name ? (
                       o.url ? (
                         <a href={o.url} target="_blank" rel="noreferrer">
-                          {o.party ? `${o.party} ` : ""}
-                          {o.name}
+                          {personPartyLabel(o.name, o.party, o.level === "federal" ? "US" : dossier.abbr ?? "US")}
                         </a>
                       ) : (
                         <>
