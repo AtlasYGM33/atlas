@@ -138,3 +138,11 @@ Commercial architecture implications:
 4. Preserve Atlas as the public-facing app and distinguish its public functionality from the separately licensed companion assets.
 5. When reviewing new ideas, identify which repository/product owns the capability or dataset and flag potential licensing value, dependencies, and data/IP separation.
 6. Do not make licensing, pricing, access-control, or packaging decisions on the user's behalf. Surface recommendations for review.
+
+
+ADDITIONAL VISUAL REFERENCES RECEIVED (2026-12-09)
+The user supplied two more 1536x1024 visual references:
+1. Atlas product evolution graphic: Concept -> MVP -> Full Feature Set -> Atlas v2.5, with the core pillars Geographic Intelligence, Trusted Data, Temporal Accuracy, Nonpartisan Presentation, Open Access, and A More Informed America. The v2.5 panel emphasizes historical archive, temporal query engine, event relationship graph, evidence/provenance, commercial API/licensing, and institutional tools.
+2. AtlasYGM personal workspace/dashboard concept: Notion knowledge hub, Trello organization, Atlas v2.5 vision, quick access, study plan, and learning/business/personal project context.
+
+Together with the two earlier references (Atlas product evolution overview and public Atlas app interface concept), these images form a growing visual reference set. The user has not yet specified whether the next task is critique, requirements extraction, comparison, or implementation. Ask what outcome they want before making design or code changes. Treat the personal workspace/dashboard image as a separate concept from the public-facing Atlas application unless the user says otherwise.
