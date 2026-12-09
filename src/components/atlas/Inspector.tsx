@@ -37,6 +37,7 @@ import { justiceRole, nationalCourt, stateCourts, type Bench } from "@/data/cour
 import { VACANCY_DETAIL, calendarEvents, placeById, type Follow } from "@/data/government";
 import { gazetteerLine, isGazetteerState, ohioByPlaceId, ohioTitle, placeStateName, placeWhere } from "@/data/ohio";
 import { FollowAlerts, GovernmentPanel } from "@/components/atlas/GovernmentPanel";
+import { personPartyLabel } from "@/lib/person-party-label";
 
 export type TabId = "overview" | "offices" | "courts" | "candidates" | "calendar" | "vacancies" | "sources";
 export type ExtraId = null | "saved" | "alerts" | "directory";
@@ -395,12 +396,12 @@ function ArchiveExec({
           <ul className="who">
             <li>
               <span>President</span>
-              <strong>{admin.party} {admin.president}</strong>
+              <strong>{personPartyLabel(admin.president, admin.party, "US")}</strong>
               <em>{admin.note}</em>
             </li>
             <li>
               <span>Vice president</span>
-              <strong>{admin.party} {admin.vice}</strong>
+              <strong>{personPartyLabel(admin.vice, admin.party, "US")}</strong>
             </li>
           </ul>
         ) : (
@@ -418,7 +419,7 @@ function ArchiveExec({
               <li>
                 <span>Governor</span>
                 <strong>
-                  <a href={gov.url} target="_blank" rel="noreferrer">{gov.party} {gov.name}</a>
+                  <a href={gov.url} target="_blank" rel="noreferrer">{personPartyLabel(gov.name, gov.party, s.abbr)}</a>
                 </strong>
                 <em>Since {formatSlash(gov.start)}</em>
               </li>
@@ -628,17 +629,17 @@ function Overview({
           <ul className="who">
             <li>
               <span>President</span>
-              <strong>{admin.party} {admin.president}</strong>
+              <strong>{personPartyLabel(admin.president, admin.party, "US")}</strong>
               <em>{admin.note}</em>
             </li>
             <li>
               <span>Vice president</span>
-              <strong>{admin.party} {admin.vice}</strong>
+              <strong>{personPartyLabel(admin.vice, admin.party, "US")}</strong>
             </li>
             {gov ? (
               <li>
                 <span>Governor</span>
-                <strong>{gov.party} {gov.name}</strong>
+                <strong>{personPartyLabel(gov.name, gov.party, abbr ?? "US")}</strong>
                 <em>Since {formatSlash(gov.start)}</em>
               </li>
             ) : null}
@@ -683,7 +684,7 @@ function Candidates({ abbr, asOf }: { abbr: string | null; asOf: string }) {
       {rows.map((row) => (
         <article key={row.id} className="card static">
           <p className="kicker">{row.abbr} · {row.office}</p>
-          <h3>{row.party ? `${row.party} ` : ""}{row.name}</h3>
+          <h3>{personPartyLabel(row.name, row.party, row.abbr)}</h3>
           <p>{CANDIDATE_LABEL[row.status]}</p>
           <p>{row.note}</p>
         </article>
@@ -765,7 +766,7 @@ function Offices({
                 <li>
                   <span>Governor</span>
                   <strong>
-                    <a href={gov.url} target="_blank" rel="noreferrer">{gov.party} {gov.name}</a>
+                    <a href={gov.url} target="_blank" rel="noreferrer">{personPartyLabel(gov.name, gov.party, g.abbr)}</a>
                   </strong>
                   <em>Since {formatSlash(gov.start)}</em>
                 </li>
@@ -799,7 +800,7 @@ function Offices({
                 <li>
                   <span>{lg.title}</span>
                   <strong>
-                    <a href={lg.url} target="_blank" rel="noreferrer">{lg.party} {lg.name}</a>
+                    <a href={lg.url} target="_blank" rel="noreferrer">{personPartyLabel(lg.name, lg.party, g.abbr)}</a>
                   </strong>
                   <em>Since {formatSlash(lg.start)}</em>
                   {lg.note ? <p>{lg.note}</p> : null}
@@ -826,7 +827,7 @@ function Offices({
                 <li>
                   <span>Secretary of state</span>
                   <strong>
-                    <a href={sos.url} target="_blank" rel="noreferrer">{sos.party} {sos.name}</a>
+                    <a href={sos.url} target="_blank" rel="noreferrer">{personPartyLabel(sos.name, sos.party, g.abbr)}</a>
                   </strong>
                   <em>Since {formatSlash(sos.start)}</em>
                   {sos.note ? <p>{sos.note}</p> : null}
@@ -842,7 +843,7 @@ function Offices({
               <li key={m.id}>
                 <span>{seatLabel(m)}</span>
                 <strong>
-                  <a href={m.url} target="_blank" rel="noreferrer">{m.party} {m.name}</a>
+                  <a href={m.url} target="_blank" rel="noreferrer">{personPartyLabel(m.name, m.party, m.abbr)}</a>
                 </strong>
                 <em>{formatSlash(m.start)} – {formatSlash(m.end)}</em>
                 {m.note ? <p>{m.note}</p> : null}
