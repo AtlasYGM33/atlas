@@ -73,3 +73,27 @@ Current focus:
 
 Operating rule:
 Prefer small, verifiable improvements to the existing app. Avoid introducing new infrastructure, APIs, or architectural complexity while the user is still getting the initial website build and hosting process established. Do not assume production hosting is complete.
+
+
+ARCHITECTURE GUIDANCE CORRECTION (USER CLARIFIED)
+The previous scope note saying to defer atlas-time "completely unless the user explicitly reopens that workstream" was too restrictive and is superseded by this clarification.
+
+The user does NOT want Atlas Time, Atlas Beyond, or Atlas Data ignored while current work focuses on improving, building, and hosting the core website.
+
+Use the four repositories as coordinated parts of one Atlas ecosystem:
+- atlas: core public application, UI, map, search, navigation, and user-facing workflows.
+- atlas-data: historical records, verified officeholders, election archives, provenance, and protected/monetizable datasets.
+- atlas-time: time-aware services, scheduled or event-driven updates, synchronization, data freshness, validation, and monitoring.
+- atlas-beyond: additional product capabilities beyond the established MVP / Blueprint / v2.5 scope.
+
+During any design, code review, bug investigation, or planning task, proactively identify work that is better owned by atlas-time, atlas-beyond, or atlas-data. Tell the user when such an opportunity appears and explain the reason, dependencies, and whether it should be implemented now or recorded for later.
+
+This is an architectural routing rule, NOT an instruction to start every workstream immediately:
+- Keep the immediate execution priority on the core Atlas website improvements, build, and hosting.
+- Do not force unrelated infrastructure into the current task.
+- Do not categorically defer or ignore another repository when a genuine fit is identified.
+- Preserve repository boundaries and avoid duplicating responsibilities.
+- Ask before making cross-repository changes or expanding scope.
+
+Decision rule: implement in atlas when it is core application behavior; route durable historical datasets and provenance to atlas-data; route shared time/update automation to atlas-time; route optional expanded product capabilities to atlas-beyond. If uncertain, explain the trade-off and recommend an owner rather than silently placing it in atlas.
+
