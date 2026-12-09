@@ -121,3 +121,20 @@ Repository routing:
 - Time-aware API functionality belongs in Atlas Time.
 
 Continue focusing execution on the user's current website build/hosting work, while flagging relevant opportunities for any of the other three repositories when they arise. Do not redefine these repositories as generic workstreams or collapse their distinct purposes. Ask before making cross-repository changes.
+
+
+COMMERCIALIZATION / LICENSING MODEL (USER CLARIFICATION)
+The user clarified the intended commercial structure:
+- Atlas is the public-facing application.
+- The three companion repositories — Atlas Data, Atlas Beyond, and Atlas Time — are each intended to be offered/sold through licensing agreements.
+- Atlas Data is the historical archive and principal monetizable archive asset ("$$").
+- Atlas Beyond contains additional valuable data that was not anticipated in the MVP or full-feature specifications.
+- Atlas Time is the API.
+
+Commercial architecture implications:
+1. Treat Atlas Data, Atlas Beyond, and Atlas Time as distinct licensable assets/products, with clear scopes and boundaries.
+2. Do not assume Atlas Beyond is merely a feature backlog; its defined purpose is valuable additional data outside the original specifications.
+3. Do not assume Atlas Time is just an internal background worker; the user identifies it as an API and a licensable repository.
+4. Preserve Atlas as the public-facing app and distinguish its public functionality from the separately licensed companion assets.
+5. When reviewing new ideas, identify which repository/product owns the capability or dataset and flag potential licensing value, dependencies, and data/IP separation.
+6. Do not make licensing, pricing, access-control, or packaging decisions on the user's behalf. Surface recommendations for review.
