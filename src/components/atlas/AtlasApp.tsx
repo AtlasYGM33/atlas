@@ -25,7 +25,7 @@ import {
   MEASURES,
   PEOPLE,
   SEATS,
-  TODAY,
+  currentUTCDate,
   activeSeats,
   dateToUnit,
   daysPhrase,
@@ -33,7 +33,7 @@ import {
   isArchive,
   returnsHeadline,
   unitToDate,
-  TIMELINE_MARKS,
+  getTimelineMarks,
   type FilterId,
   type MapMode,
 } from "@/data/civic";
@@ -88,10 +88,10 @@ function loadPins(): string[] {
 }
 
 export function AtlasApp() {
-  const [asOf, setAsOf] = useState(TODAY);
+  const [asOf, setAsOf] = useState(DEFAULT_AS_OF);
   const [follow, setFollow] = useState(true);
   const [pulseAt, setPulseAt] = useState<string | null>(null);
-  const [headline, setHeadline] = useState(returnsHeadline(TODAY));
+  const [headline, setHeadline] = useState(returnsHeadline(DEFAULT_AS_OF));
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [lens, setLens] = useState<"term" | "election">("term");
   const [filter, setFilter] = useState<FilterId>("all");
@@ -190,7 +190,7 @@ export function AtlasApp() {
     followRef.current = true;
     setFollow(true);
     setLens("term");
-    setAsOf(TODAY);
+    setAsOf(currentUTCDate());
   }
 
   useEffect(() => {
@@ -897,7 +897,7 @@ function LayerButtons({ mode, onPick }: { mode: MapMode; onPick: (m: MapMode) =>
 
 function visibleMarks() {
   let last = -1;
-  return TIMELINE_MARKS.filter((m) => {
+  return getTimelineMarks().filter((m) => {
     const u = dateToUnit(m.iso);
     if (last >= 0 && u - last < 0.055) return false;
     last = u;
