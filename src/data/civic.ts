@@ -2,7 +2,10 @@
 
 export const VERIFIED = "2026-09-18";
 export const DEFAULT_AS_OF = "2026-10-25";
-export const TODAY = "2026-11-04";
+/** Canonical current-date key for Atlas Live; date boundaries are UTC. */
+export function currentUTCDate(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
 export const ELECTION = "2026-11-03";
 /** Paid archive floor. A licensed roll is not published for a date before this. */
 export const ARCHIVE_FLOOR = "2000-01-01";
@@ -385,15 +388,17 @@ export function unitToDate(unit: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-export const TIMELINE_MARKS: { iso: string; label: string }[] = [
-  { iso: "2000-01-01", label: "2000" },
-  { iso: "2008-01-01", label: "2008" },
-  { iso: "2016-01-01", label: "2016" },
-  { iso: "2024-01-01", label: "2024" },
-  { iso: ELECTION, label: "ELECTION" },
-  { iso: "2029-01-01", label: "2029" },
-  { iso: TODAY, label: "TODAY" },
-];
+export function getTimelineMarks(today: string = currentUTCDate()): { iso: string; label: string }[] {
+  return [
+    { iso: "2000-01-01", label: "2000" },
+    { iso: "2008-01-01", label: "2008" },
+    { iso: "2016-01-01", label: "2016" },
+    { iso: "2024-01-01", label: "2024" },
+    { iso: ELECTION, label: "ELECTION" },
+    { iso: "2029-01-01", label: "2029" },
+    { iso: today, label: "TODAY" },
+  ];
+}
 
 export type Administration = {
   president: string;
