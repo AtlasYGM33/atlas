@@ -81,8 +81,7 @@ export function GovernmentPanel({
                         </a>
                       ) : (
                         <>
-                          {o.party ? `${o.party} ` : ""}
-                          {o.name}
+                          {personPartyLabel(o.name, o.party, o.level === "federal" ? "US" : dossier.abbr ?? "US")}
                         </>
                       )
                     ) : o.blank === "vacant" ? (
