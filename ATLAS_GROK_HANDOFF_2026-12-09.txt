@@ -1,0 +1,55 @@
+ATLAS / GROK HANDOFF
+Date: 2026-12-09
+Repository: AtlasYGM33/atlas
+Workstream: Runtime clock and live-date correction
+
+USER-REPORTED PROBLEM
+The live Atlas application appeared to remain fixed at November 4, 2026.
+
+CONFIRMED ROOT CAUSE
+1. src/data/civic.ts exported TODAY = "2026-11-04".
+2. src/lib/civic-live.ts used "2026-11-04" as a fallback when the runtime date fell outside an arbitrary 1990-2035 range.
+3. src/components/atlas/AtlasApp.tsx initialized the selected date and headline from TODAY and goLive() reset the timeline to TODAY.
+
+CHANGES COMMITTED TO FEATURE BRANCH
+Branch: fix/runtime-clock-date
+Base: main
+1. src/data/civic.ts
+   - Replaced the hard-coded TODAY constant with currentUTCDate(now).
+   - Added getTimelineMarks(today), so the TODAY timeline marker is generated at runtime.
+   - UTC is the canonical date-key policy.
+2. src/lib/civic-live.ts
+   - Removed the stale November 4 fallback and arbitrary year-range fallback.
+   - Live pulse now uses the runtime UTC date directly and derives phase, headline, and observed notes from it.
+3. src/components/atlas/AtlasApp.tsx
+   - Uses DEFAULT_AS_OF for stable initial server/client rendering.
+   - Hydrates the current date from the live pulse.
+   - goLive() uses currentUTCDate().
+   - Timeline markers are generated dynamically.
+4. src/data/civic-date.test.ts
+   - Added tests for UTC date rollover and dynamic TODAY marker generation.
+5. package.json
+   - Added the new test file to the existing test command.
+
+DATA INTEGRITY
+Historical election dates, officeholder terms, verification dates, and DEFAULT_AS_OF were not changed. Runtime current date remains separate from latest verified snapshot date.
+
+GITHUB TRACKING
+Issue: https://github.com/AtlasYGM33/atlas/issues/1
+Pull request (DRAFT): https://github.com/AtlasYGM33/atlas/pull/2
+Branch: fix/runtime-clock-date
+No changes made to main. No merge or production deployment performed.
+
+VALIDATION STATUS
+Source changes were inspected after commit. GitHub compare reports 5 commits ahead of main and 5 changed files before this handoff note.
+Automated tests, typecheck, and production build have NOT been executed in a local checkout. Run:
+- npm test
+- npm run typecheck
+- npm run build
+
+NEXT STEPS
+1. Run the test suite, typecheck, and production build in CI or a checkout.
+2. Fix any failures before marking the PR ready for review.
+3. Review the diff, especially SSR/hydration and date rollover behavior.
+4. Keep main unchanged until approval and successful validation.
+5. Treat Atlas Time API integration as a separate contract-driven follow-up; do not invent an endpoint.
