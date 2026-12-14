@@ -527,25 +527,38 @@ function Sources({ abbr }: { abbr: string | null }) {
         <p className="kicker">Data engine</p>
         <h3>What is allowed on the map</h3>
         {abbr ? (
-          <p>This state's unpublished roster is not loaded here. The national ledger is on the United States view.</p>
+          <p>
+            Current state legislators are named on the map. The national roster count is on the
+            United States view.
+          </p>
         ) : (
           <>
             <div className="ledger">
-              <Stat n={String(ENGINE_LEDGER.collected)} l="Collected" />
-              <Stat n={String(ENGINE_LEDGER.needsReview)} l="In review" />
-              <Stat n={String(ENGINE_LEDGER.held)} l="Held" />
-              <Stat n={String(ENGINE_LEDGER.published)} l="Published" />
+              <Stat n={fmtCount(ENGINE_LEDGER.published)} l="Published" />
+              <Stat n={fmtCount(ENGINE_LEDGER.officialLinks)} l="Official .gov link" />
+              <Stat n={fmtCount(ENGINE_LEDGER.otherLinks)} l="Other link" />
+              <Stat n={ENGINE_LEDGER.confidence} l="Confidence" />
             </div>
-            <p>{ENGINE_LEDGER.note}</p>
+            <p>
+              The current state legislator roster is published:{" "}
+              {fmtCount(ENGINE_LEDGER.legislators)} names ({fmtCount(ENGINE_LEDGER.byChamber.upper)}{" "}
+              state senate, {fmtCount(ENGINE_LEDGER.byChamber.lower)} state house,{" "}
+              {fmtCount(ENGINE_LEDGER.byChamber.legislature)} unicameral or council).{" "}
+              {fmtCount(ENGINE_LEDGER.officialLinks)} link to an official .gov page;{" "}
+              {fmtCount(ENGINE_LEDGER.otherLinks)} link elsewhere.
+            </p>
             <p className="kicker">Not high confidence</p>
             <p>
-              {ENGINE_LEDGER.legislators} legislator names are collected and unpublished. This map does not hold that roster.
+              These rows are {ENGINE_LEDGER.confidence} confidence, from the Open States current
+              roster as of {formatSlash(ENGINE_LEDGER.asOf)}. That date is the roster file, not a
+              swearing-in.
             </p>
-            <p>Nothing in this view is waiting.</p>
           </>
         )}
         <p className="meta">
-          Collect, then verify, then publish. A low-confidence name cannot approve itself. Boundaries stay on the map; this ledger is who held the office, and whether that claim is allowed out.
+          Collect, then verify, then publish. A low-confidence name cannot approve itself.
+          Boundaries stay on the map; this ledger counts the current state legislator roster and how
+          each name is sourced.
         </p>
       </article>
     </div>
@@ -657,6 +670,10 @@ function Overview({
       </article>
     </div>
   );
+}
+
+function fmtCount(n: number): string {
+  return n.toLocaleString("en-US");
 }
 
 function Stat({ n, l }: { n: string; l: string }) {

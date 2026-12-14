@@ -1,4 +1,4 @@
-import rows from "@/data/legislators-current.json";
+import rows from "./legislators-current.json" with { type: "json" };
 
 /** Current state legislators from the Open States nightly roster.
  *  The file date is when that roster was downloaded, not a swearing-in.

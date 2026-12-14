@@ -1,3 +1,6 @@
+import legislatorRows from "./legislators-current.json" with { type: "json" };
+import { LEGISLATOR_AS_OF, LEGISLATOR_SOURCE } from "./legislators.ts";
+
 /** Compiled public snapshot for the Atlas map. Not a secretary of state. */
 
 export const VERIFIED = "2026-09-18";
@@ -475,13 +478,38 @@ export const SOURCES: SourceLink[] = [
   { name: "Colorado Secretary of State 2026 ballot", tag: "OFFICIAL", href: "https://www.coloradosos.gov", abbr: "CO" },
 ];
 
-/** National ledger from the published Atlas data engine. This build does not hold the unpublished names. */
+/**
+ * State-legislator roster ledger, computed from legislators-current.json when the module loads.
+ * Rule 11: current state legislators are named on the public map. The roster rows are
+ * tagged MEDIUM (Open States current roster), so they are not HIGH confidence.
+ */
+type LegislatorLedgerRow = { chamber: string; url: string };
+
+function isOfficialGovUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "gov" || host.endsWith(".gov");
+  } catch {
+    return false;
+  }
+}
+
+const LEGISLATOR_ROWS = legislatorRows as LegislatorLedgerRow[];
+const LEGISLATOR_OFFICIAL = LEGISLATOR_ROWS.filter((row) => isOfficialGovUrl(row.url)).length;
+
 export const ENGINE_LEDGER = {
-  collected: 7610,
-  needsReview: 7609,
-  held: 1,
-  published: 0,
-  legislators: 7609,
-  note: "Current roster names are collected and not published. Each one still needs an official page. The historical archive is not part of this list.",
+  legislators: LEGISLATOR_ROWS.length,
+  published: LEGISLATOR_ROWS.length,
+  byChamber: {
+    upper: LEGISLATOR_ROWS.filter((row) => row.chamber === "upper").length,
+    lower: LEGISLATOR_ROWS.filter((row) => row.chamber === "lower").length,
+    legislature: LEGISLATOR_ROWS.filter((row) => row.chamber === "legislature").length,
+  },
+  officialLinks: LEGISLATOR_OFFICIAL,
+  otherLinks: LEGISLATOR_ROWS.length - LEGISLATOR_OFFICIAL,
+  confidence: "MEDIUM" as const,
+  source: LEGISLATOR_SOURCE,
+  asOf: LEGISLATOR_AS_OF,
+  note: "Current state legislators are named on the public map from the Open States current roster. Rows that link to an official .gov page are counted separately from rows that link elsewhere.",
 };
 
