@@ -537,7 +537,7 @@ function Sources({ abbr }: { abbr: string | null }) {
               <Stat n={fmtCount(ENGINE_LEDGER.published)} l="Published" />
               <Stat n={fmtCount(ENGINE_LEDGER.officialLinks)} l="Official .gov link" />
               <Stat n={fmtCount(ENGINE_LEDGER.otherLinks)} l="Other link" />
-              <Stat n={ENGINE_LEDGER.confidence} l="Confidence" />
+              <Stat n={fmtCount(ENGINE_LEDGER.confirmed)} l="HIGH, official page" />
             </div>
             <p>
               The current state legislator roster is published:{" "}
@@ -547,11 +547,13 @@ function Sources({ abbr }: { abbr: string | null }) {
               {fmtCount(ENGINE_LEDGER.officialLinks)} link to an official .gov page;{" "}
               {fmtCount(ENGINE_LEDGER.otherLinks)} link elsewhere.
             </p>
-            <p className="kicker">Not high confidence</p>
+            <p className="kicker">Confidence</p>
             <p>
-              These rows are {ENGINE_LEDGER.confidence} confidence, from the Open States current
-              roster as of {formatSlash(ENGINE_LEDGER.asOf)}. That date is the roster file, not a
-              swearing-in.
+              {fmtCount(ENGINE_LEDGER.confirmed)} rows are HIGH: the legislature's own page
+              confirmed the name, district and party on {formatSlash(ENGINE_LEDGER.confirmedOn)}.
+              The other {fmtCount(ENGINE_LEDGER.legislators - ENGINE_LEDGER.confirmed)} are{" "}
+              {ENGINE_LEDGER.confidence} confidence, from the Open States current roster as of{" "}
+              {formatSlash(ENGINE_LEDGER.asOf)}. That date is the roster file, not a swearing-in.
             </p>
           </>
         )}

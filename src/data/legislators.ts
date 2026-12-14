@@ -13,6 +13,9 @@ export type Legislator = {
   name: string;
   party: string;
   url: string;
+  /** Set only when the legislature's own page confirmed this row on the verified date. Absent means MEDIUM. */
+  confidence?: "HIGH";
+  verified?: string;
 };
 
 export const LEGISLATORS = rows as Legislator[];

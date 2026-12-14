@@ -1414,19 +1414,26 @@ function pushDistrictMembers(
     return true;
   }
   const seen = new Set<string>();
-  const add = (person: { name: string; party: string; url: string; district: string }, title: string, id: string) => {
+  const add = (
+    person: { name: string; party: string; url: string; district: string; confidence?: "HIGH"; verified?: string },
+    title: string,
+    id: string,
+  ) => {
     const key = `${person.name}|${person.district}|${title}`;
     if (seen.has(key)) return;
     seen.add(key);
+    const confirmed = person.confidence === "HIGH" && Boolean(person.verified);
     const row = officeFromHolder(
       id,
       "state",
       title,
       stateName,
       { name: person.name, party: person.party, start: LEGISLATOR_AS_OF, end: "2099-01-01", url: person.url || LEGISLATOR_SOURCE },
-      "MEDIUM",
+      confirmed ? "HIGH" : "MEDIUM",
       LEGISLATOR_SOURCE,
-      LEG_NOTE,
+      confirmed
+        ? `Checked against the legislature's own page on ${person.verified}. The November 3, 2026 winner is not added here.`
+        : LEG_NOTE,
     );
     row.start = null;
     offices.push(row);

@@ -481,9 +481,10 @@ export const SOURCES: SourceLink[] = [
 /**
  * State-legislator roster ledger, computed from legislators-current.json when the module loads.
  * Rule 11: current state legislators are named on the public map. The roster rows are
- * tagged MEDIUM (Open States current roster), so they are not HIGH confidence.
+ * tagged MEDIUM (Open States current roster) unless the legislature's own page confirmed the row,
+ * which is recorded per row as confidence HIGH and a verified date.
  */
-type LegislatorLedgerRow = { chamber: string; url: string };
+type LegislatorLedgerRow = { chamber: string; url: string; confidence?: string; verified?: string };
 
 function isOfficialGovUrl(url: string): boolean {
   try {
@@ -497,6 +498,12 @@ function isOfficialGovUrl(url: string): boolean {
 const LEGISLATOR_ROWS = legislatorRows as LegislatorLedgerRow[];
 const LEGISLATOR_OFFICIAL = LEGISLATOR_ROWS.filter((row) => isOfficialGovUrl(row.url)).length;
 
+const LEGISLATOR_CONFIRMED = LEGISLATOR_ROWS.filter((row) => row.confidence === "HIGH" && row.verified).length;
+const LEGISLATOR_CONFIRMED_ON = LEGISLATOR_ROWS.reduce(
+  (latest, row) => (row.confidence === "HIGH" && row.verified && row.verified > latest ? row.verified : latest),
+  "",
+);
+
 export const ENGINE_LEDGER = {
   legislators: LEGISLATOR_ROWS.length,
   published: LEGISLATOR_ROWS.length,
@@ -507,6 +514,8 @@ export const ENGINE_LEDGER = {
   },
   officialLinks: LEGISLATOR_OFFICIAL,
   otherLinks: LEGISLATOR_ROWS.length - LEGISLATOR_OFFICIAL,
+  confirmed: LEGISLATOR_CONFIRMED,
+  confirmedOn: LEGISLATOR_CONFIRMED_ON,
   confidence: "MEDIUM" as const,
   source: LEGISLATOR_SOURCE,
   asOf: LEGISLATOR_AS_OF,
