@@ -4,6 +4,7 @@ import {
   Bookmark,
   CalendarDays,
   History,
+  Heart,
   Landmark,
   Layers,
   Locate,
@@ -75,6 +76,7 @@ const RAIL: { id: string; label: string; icon: typeof Locate }[] = [
   { id: "alerts", label: "Alerts", icon: Bell },
   { id: "directory", label: "Directory", icon: Users },
   { id: "share", label: "Share", icon: Share2 },
+  { id: "support", label: "Support Atlas", icon: Heart },
 ];
 
 function loadPins(): string[] {
@@ -423,6 +425,10 @@ export function AtlasApp() {
   }
 
   function onRail(id: string) {
+    if (id === "support") {
+      window.location.assign("/support");
+      return;
+    }
     if (id === "home") return home();
     if (id === "share") return void share();
     if (id === "saved" || id === "alerts" || id === "directory") {
