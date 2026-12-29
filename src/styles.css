@@ -209,6 +209,11 @@ left:0;
 right:0;
 box-shadow:0 16px 40px #0006
 }
+.search-pop ul {
+margin:0;
+padding:0;
+list-style:none
+}
 .search-pop button {
 text-align:left;
 border-radius:10px;
@@ -429,9 +434,13 @@ paint-order:stroke fill
 }
 .county-label {
 fill:var(--color-fg);
-font-size:8px;
 font-family:var(--font-sans);
-pointer-events:none
+font-weight:550;
+pointer-events:none;
+stroke:var(--color-ink);
+stroke-width:.15em;
+paint-order:stroke fill;
+stroke-linejoin:round
 }
 .fips-label {
 fill:#f7f4ee;
