@@ -439,19 +439,55 @@ function ArchiveGate() {
   const [institution, setInstitution] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("University");
+  const [receiptCode, setReceiptCode] = useState("");
+  const [lookupCode, setLookupCode] = useState("");
+  const [requestStatus, setRequestStatus] = useState<{ institution: string; status: string; submittedAt: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const row = { institution: institution.trim(), email: email.trim(), role, at: new Date().toISOString() };
-    if (!row.institution || !row.email.includes("@")) return;
+    setBusy(true);
+    setError("");
     try {
-      const prev = JSON.parse(localStorage.getItem("atlas.archive.requests") ?? "[]") as unknown[];
-      const next = Array.isArray(prev) ? [...prev, row].slice(-20) : [row];
-      localStorage.setItem("atlas.archive.requests", JSON.stringify(next));
-    } catch {
-      /* the receipt still shows */
+      const response = await fetch("/api/archive-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create", institution, email, role }),
+      });
+      const result = await response.json() as { receiptCode?: string; status?: string; error?: string };
+      if (!response.ok || !result.receiptCode) throw new Error(result.error ?? "Unable to save the request.");
+      setReceiptCode(result.receiptCode);
+      setRequestStatus({ institution: institution.trim(), status: result.status ?? "received", submittedAt: new Date().toISOString() });
+      setSent(true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to save the request. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setSent(true);
+  }
+
+  async function lookup(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setRequestStatus(null);
+    try {
+      const response = await fetch("/api/archive-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "status", receiptCode: lookupCode.trim() }),
+      });
+      const result = await response.json() as { institution?: string; status?: string; submittedAt?: string; error?: string };
+      if (!response.ok || !result.institution || !result.status || !result.submittedAt) {
+        throw new Error(result.error ?? "Unable to retrieve that request.");
+      }
+      setRequestStatus(result as { institution: string; status: string; submittedAt: string });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to retrieve that request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -471,8 +507,13 @@ function ArchiveGate() {
           </li>
         ))}
       </ul>
+      {error ? <p className="receipt" role="alert">{error}</p> : null}
       {sent ? (
-        <p className="receipt">Request noted for {institution}. The rolls stay closed until that institution is cleared. Nothing was charged.</p>
+        <div className="receipt" role="status">
+          <p>Request received for {institution}. Status: {requestStatus?.status ?? "received"}. Nothing was charged.</p>
+          <p>Save this private receipt code to retrieve your request later:</p>
+          <code>{receiptCode}</code>
+        </div>
       ) : (
         <form className="archive-form" onSubmit={submit}>
           <label>
@@ -492,9 +533,31 @@ function ArchiveGate() {
               <option>Legislature</option>
             </select>
           </label>
-          <button type="submit">Request access</button>
+          <button type="submit" disabled={busy}>{busy ? "Saving request…" : "Request access"}</button>
         </form>
       )}
+      <form className="archive-form" onSubmit={lookup}>
+        <label>
+          Check request status with receipt code
+          <input
+            value={lookupCode}
+            onChange={(e) => setLookupCode(e.target.value)}
+            required
+            minLength={32}
+            maxLength={32}
+            autoComplete="off"
+            placeholder="Paste your 32-character receipt code"
+          />
+        </label>
+        <button type="submit" disabled={busy || lookupCode.trim().length !== 32}>
+          {busy ? "Checking…" : "Check status"}
+        </button>
+      </form>
+      {requestStatus ? (
+        <p className="receipt" role="status">
+          {requestStatus.institution} · {requestStatus.status} · submitted {formatSlash(requestStatus.submittedAt.slice(0, 10))}
+        </p>
+      ) : null}
     </div>
   );
 }
