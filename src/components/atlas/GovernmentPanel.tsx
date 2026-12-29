@@ -8,7 +8,6 @@ import {
   recallNote,
   resolve,
   type CivicEvent,
-  type Dossier,
   type Focus,
   type Follow,
 } from "@/data/government";

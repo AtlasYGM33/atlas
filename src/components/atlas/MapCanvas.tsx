@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CdGeom, CountyGeom, StateGeom } from "@/data/geo";
 import { SEATS, type MapMode } from "@/data/civic";
 import { governorOn } from "@/data/governors";
@@ -158,7 +158,7 @@ export function MapCanvas({
   const [districts, setDistricts] = useState<DrawnCd[] | null>(districtCache);
   const [hoverCounty, setHoverCounty] = useState<string | null>(null);
 
-  const visible = geoms.filter((g) => g.frame === frame);
+  const visible = useMemo(() => geoms.filter((g) => g.frame === frame), [geoms, frame]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -177,7 +177,7 @@ export function MapCanvas({
     const ro = new ResizeObserver(apply);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [cameraId, cameraBox, frame]);
+  }, [cameraId, cameraBox, frame, visible]);
 
   const countyState = (() => {
     if (view.w > 460) return null;

@@ -150,8 +150,6 @@ type Place = {
   offices: LocalOffice[];
 };
 
-const V = "2026-09-18";
-
 const PLACES: Place[] = [
   {
     id: "columbus-oh",

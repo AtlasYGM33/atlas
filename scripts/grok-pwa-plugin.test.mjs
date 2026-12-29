@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as createHeadInjectorForWorkspace,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadForWorkspace,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -20,6 +20,15 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const TEST_ROOT = mkdtempSync(join(tmpdir(), "grok-pwa-test-root-"));
+
+function injectGrokPwaHead(html, context = {}) {
+  return injectGrokPwaHeadForWorkspace(html, { cwd: TEST_ROOT, ...context });
+}
+
+function createHeadInjector(context = {}) {
+  return createHeadInjectorForWorkspace({ cwd: TEST_ROOT, ...context });
+}
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");

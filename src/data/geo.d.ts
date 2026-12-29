@@ -26,6 +26,13 @@ export type CountyGeom = {
   cy: number;
 };
 
+export type CdGeom = {
+  abbr: string;
+  cd: number;
+  frame: string;
+  d: string;
+};
+
 export type GeoFile = {
   w: number;
   h: number;
@@ -41,5 +48,10 @@ declare module "@/data/geo-states.json" {
 
 declare module "@/data/geo-counties.json" {
   const value: CountyGeom[];
+  export default value;
+}
+
+declare module "@/data/cd119.json" {
+  const value: CdGeom[];
   export default value;
 }

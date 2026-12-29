@@ -15,7 +15,9 @@ type Query = { address?: string; lat?: number; lng?: number };
 const ENDPOINT = "https://geocoding.geo.census.gov/geocoder/geographies";
 
 function cleanAddress(value: string): string | null {
-  const address = value.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+  const address = Array.from(value, (character) =>
+    character.charCodeAt(0) <= 0x1f ? " " : character,
+  ).join("").replace(/\s+/g, " ").trim().slice(0, 180);
   if (address.length < 5 || !/\d/.test(address) || !/[a-z]/i.test(address)) return null;
   return address;
 }

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { StateGeom } from "@/data/geo";
 import geo from "@/data/geo-states.json";
+import { personPartyLabel } from "@/lib/person-party-label";
 import {
   ARCHIVE_CUTOFF,
   DEFAULT_AS_OF,
