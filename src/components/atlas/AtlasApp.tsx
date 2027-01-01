@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { StateGeom } from "@/data/geo";
 import geo from "@/data/geo-states.json";
+import { personPartyLabel } from "@/lib/person-party-label";
 import {
   ARCHIVE_CUTOFF,
   DEFAULT_AS_OF,
@@ -48,7 +49,6 @@ import { SECRETARIES } from "@/data/secretaries";
 import { matchJustices } from "@/data/courts";
 import { focusHits, resolve, type Follow } from "@/data/government";
 import { isGazetteerState, ohioById, verifiedPlaceId } from "@/data/ohio";
-import { personPartyLabel } from "@/lib/person-party-label";
 import { MapCanvas } from "@/components/atlas/MapCanvas";
 import { FILTERS, Inspector, type ExtraId, type TabId } from "@/components/atlas/Inspector";
 import { nextSearchIndex } from "@/components/atlas/search-navigation";
