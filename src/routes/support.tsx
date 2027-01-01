@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Heart, ShieldCheck } from "lucide-react";
+import { stripeDonationPaymentLink, type DonationFrequency } from "@/lib/stripe-payment-links";
 
 export const Route = createFileRoute("/support")({
   component: SupportPage,
 });
 
-type Frequency = "once" | "monthly";
-
 const PRESETS = [5, 10, 25, 50, 100];
 
 function SupportPage() {
   const [amount, setAmount] = useState("10");
-  const [frequency, setFrequency] = useState<Frequency>("once");
+  const [frequency, setFrequency] = useState<DonationFrequency>("monthly");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const paymentLink = stripeDonationPaymentLink(
+    frequency === "monthly"
+      ? import.meta.env.VITE_STRIPE_DONATION_MONTHLY_URL
+      : import.meta.env.VITE_STRIPE_DONATION_ONCE_URL,
+    frequency,
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -141,8 +146,25 @@ function SupportPage() {
           </p>
         </form>
 
+        <div className="mt-5 rounded-xl border border-[#30353b] bg-[#121418] p-4">
+          <p className="text-sm font-medium text-[#e8e5dc]">Prefer Stripe’s hosted Payment Link?</p>
+          <p className="mt-1 text-xs leading-5 text-[#9b9a94]">
+            This optional link uses the amount configured in Stripe, not the amount entered above. One-time links can let you choose an amount; recurring links use a fixed monthly amount.
+          </p>
+          {paymentLink ? (
+            <a
+              href={paymentLink}
+              className="mt-3 inline-flex rounded-lg border border-[#68716c] px-3 py-2 text-sm text-[#e8e5dc] transition hover:border-[#d58b7d] hover:text-white"
+            >
+              Open Stripe Payment Link
+            </a>
+          ) : (
+            <p className="mt-3 text-xs text-[#8f918e]">Hosted Payment Link is not configured.</p>
+          )}
+        </div>
+
         <p className="mt-6 text-center text-xs leading-5 text-[#777a7b]">
-          Monthly contributions are recurring subscriptions and can be canceled through Stripe's customer support process. Atlas does not represent that contributions are tax-deductible.
+          Monthly contributions are recurring subscriptions and can be canceled through Stripe&apos;s customer support process. Atlas does not represent that contributions are tax-deductible.
         </p>
       </div>
     </main>

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getSql } from "@/lib/db";
+import { donationFrequencyFromClientReference } from "@/lib/stripe-payment-links";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -120,9 +121,16 @@ export async function processStripeWebhook(payload: string, signature: string): 
     const metadata = object.metadata && typeof object.metadata === "object"
       ? object.metadata as Record<string, unknown>
       : {};
-    if (sessionId && metadata.atlas_donation === "true") {
-      const frequency = metadata.donation_frequency === "monthly" ? "monthly" : "once";
+    const clientReference = nullableString(object.client_reference_id);
+    const paymentLinkFrequency = donationFrequencyFromClientReference(clientReference);
+    const isAtlasDonation = metadata.atlas_donation === "true" || paymentLinkFrequency !== null;
+    if (sessionId && isAtlasDonation) {
+      const frequency = paymentLinkFrequency ??
+        (metadata.donation_frequency === "monthly" ? "monthly" : "once");
       const amount = typeof object.amount_total === "number" ? object.amount_total : Number(metadata.donation_amount_cents);
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        throw new Error("Malformed Atlas donation amount.");
+      }
       const status =
         event.type === "checkout.session.async_payment_failed" ? "failed" :
         frequency === "monthly" && object.payment_status !== "unpaid" ? "active" :
