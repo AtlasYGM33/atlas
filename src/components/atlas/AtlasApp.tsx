@@ -51,6 +51,7 @@ import { focusHits, resolve, type Follow } from "@/data/government";
 import { isGazetteerState, ohioById, verifiedPlaceId } from "@/data/ohio";
 import { MapCanvas } from "@/components/atlas/MapCanvas";
 import { FILTERS, Inspector, type ExtraId, type TabId } from "@/components/atlas/Inspector";
+import { nextSearchIndex } from "@/components/atlas/search-navigation";
 
 type Selection =
   | { level: "nation" }
@@ -105,6 +106,7 @@ export function AtlasApp() {
   const [frame, setFrame] = useState("nation");
   const [camera, setCamera] = useState<Camera>({ id: "nation", box: null });
   const [query, setQuery] = useState("");
+  const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
   const [hover, setHover] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
@@ -116,6 +118,7 @@ export function AtlasApp() {
   const [showDistricts, setShowDistricts] = useState(true);
   const [censusHit, setCensusHit] = useState<GeocodeHit | null>(null);
   const [censusBusy, setCensusBusy] = useState(false);
+  const [censusError, setCensusError] = useState(false);
   const [intro, setIntro] = useState(true);
   const nonce = useRef(1);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -139,24 +142,19 @@ export function AtlasApp() {
     if (!looksLikeAddress(q)) {
       setCensusHit(null);
       setCensusBusy(false);
+      setCensusError(false);
       return;
     }
     const id = ++censusReq.current;
     setCensusBusy(true);
+    setCensusError(false);
     const timer = setTimeout(() => {
-      void geocodeCensus({ data: { address: q } })
-        .then((hit) => {
-          if (censusReq.current !== id) return;
-          setCensusHit(hit);
-          setCensusBusy(false);
-        })
-        .catch(() => {
-          if (censusReq.current !== id) return;
-          setCensusHit(null);
-          setCensusBusy(false);
-        });
+      void lookupAddress(q, id);
     }, 420);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (censusReq.current === id) censusReq.current += 1;
+    };
   }, [query]);
 
   useEffect(() => {
@@ -208,6 +206,17 @@ export function AtlasApp() {
   );
 
   const hits = useMemo(() => buildHits(query), [query]);
+  const searchOptionCount = hits.length + (censusHit ? 1 : 0);
+  const searchListOpen = Boolean(query.trim() && searchOptionCount > 0);
+  const searchActiveDescendant =
+    activeSearchIndex >= 0 && activeSearchIndex < searchOptionCount
+      ? `atlas-search-option-${activeSearchIndex}`
+      : undefined;
+
+  useEffect(() => {
+    if (activeSearchIndex < 0) return;
+    document.getElementById(`atlas-search-option-${activeSearchIndex}`)?.scrollIntoView({ block: "nearest" });
+  }, [activeSearchIndex]);
 
   const seatsNow = activeSeats(asOf);
   const selectedAbbr = selection.level === "nation" ? null : selection.abbr;
@@ -215,6 +224,39 @@ export function AtlasApp() {
 
   function note(text: string) {
     setToast(text);
+  }
+
+  async function lookupAddress(address: string, requestId = ++censusReq.current): Promise<GeocodeHit | null> {
+    if (censusReq.current !== requestId) return null;
+    setCensusBusy(true);
+    setCensusError(false);
+    try {
+      const hit = await geocodeCensus({ data: { address } });
+      if (censusReq.current === requestId) {
+        setCensusHit(hit);
+        setCensusBusy(false);
+      }
+      return hit;
+    } catch {
+      if (censusReq.current === requestId) {
+        setCensusHit(null);
+        setCensusBusy(false);
+        setCensusError(true);
+      }
+      return null;
+    }
+  }
+
+  function chooseSearchResult(index: number) {
+    if (censusHit) {
+      if (index === 0) {
+        applyCensus(censusHit);
+        return;
+      }
+      index -= 1;
+    }
+    const hit = hits[index];
+    if (hit) chooseHit(hit);
   }
 
   function dismissIntro() {
@@ -534,6 +576,10 @@ export function AtlasApp() {
               role="search"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (activeSearchIndex >= 0 && activeSearchIndex < searchOptionCount) {
+                  chooseSearchResult(activeSearchIndex);
+                  return;
+                }
                 if (looksLikeAddress(query) && censusHit) {
                   applyCensus(censusHit);
                   return;
@@ -543,9 +589,9 @@ export function AtlasApp() {
                   return;
                 }
                 if (looksLikeAddress(query)) {
-                  void geocodeCensus({ data: { address: query } })
-                    .then((hit) => (hit ? applyCensus(hit) : note("Census did not match that address.")))
-                    .catch(() => note("The Census geocoder did not answer."));
+                  void lookupAddress(query.trim()).then((hit) => {
+                    if (hit) applyCensus(hit);
+                  });
                   return;
                 }
                 if (hits[0]) chooseHit(hits[0]);
@@ -555,36 +601,84 @@ export function AtlasApp() {
               <input
                 ref={searchRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveSearchIndex(-1);
+                }}
                 placeholder="City, street address, county, ZIP"
                 aria-label="Search places, addresses, offices, or names"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={searchListOpen}
+                aria-controls={searchListOpen ? "atlas-search-results" : undefined}
+                aria-activedescendant={searchActiveDescendant}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && query.trim()) {
+                    e.preventDefault();
+                    setQuery("");
+                    setActiveSearchIndex(-1);
+                    return;
+                  }
+                  if (e.key === "ArrowDown" && searchOptionCount > 0) {
+                    e.preventDefault();
+                    setActiveSearchIndex((index) => nextSearchIndex(index, searchOptionCount, 1));
+                  } else if (e.key === "ArrowUp" && searchOptionCount > 0) {
+                    e.preventDefault();
+                    setActiveSearchIndex((index) => nextSearchIndex(index, searchOptionCount, -1));
+                  }
+                }}
               />
-              {query.trim() && (hits.length > 0 || censusHit || censusBusy) ? (
-                <ul className="search-pop">
-                  {censusHit ? (
-                    <li>
-                      <button type="button" onClick={() => applyCensus(censusHit)}>
+              {query.trim() && (searchOptionCount > 0 || censusBusy || censusError) ? (
+                <div className="search-pop">
+                  {searchListOpen ? (
+                    <ul id="atlas-search-results" role="listbox" aria-label="Search results">
+                      {censusHit ? (
+                        <li>
+                          <button
+                            id="atlas-search-option-0"
+                            type="button"
+                            role="option"
+                            aria-selected={activeSearchIndex === 0}
+                            onClick={() => chooseSearchResult(0)}
+                          >
                         <span>{censusHit.matched}</span>
                         <em>
                           Census · {censusHit.countyName} · FIPS {censusHit.countyFips}
                         </em>
                       </button>
-                    </li>
-                  ) : censusBusy && looksLikeAddress(query) ? (
-                    <li className="empty-pop">Checking the Census geocoder…</li>
+                        </li>
+                      ) : null}
+                      {hits.map((h, index) => {
+                        const optionIndex = index + (censusHit ? 1 : 0);
+                        return (
+                          <li key={h.id}>
+                            <button
+                              id={`atlas-search-option-${optionIndex}`}
+                              type="button"
+                              role="option"
+                              aria-selected={activeSearchIndex === optionIndex}
+                              onClick={() => chooseSearchResult(optionIndex)}
+                            >
+                              <span>{h.label}</span>
+                              <em>{h.hint}</em>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   ) : null}
-                  {hits.map((h) => (
-                    <li key={h.id}>
-                      <button type="button" onClick={() => chooseHit(h)}>
-                        <span>{h.label}</span>
-                        <em>{h.hint}</em>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                  {censusBusy && looksLikeAddress(query) ? (
+                    <p className="empty-pop" role="status">Checking the Census geocoder…</p>
+                  ) : censusError ? (
+                    <p className="empty-pop" role="status">
+                      Census lookup is temporarily unavailable.
+                      <button type="button" onClick={() => void lookupAddress(query.trim())}>Retry</button>
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
-              {query.trim() && hits.length === 0 && !censusHit && !censusBusy ? (
-                <p className="search-pop empty-pop">
+              {query.trim() && searchOptionCount === 0 && !censusBusy && !censusError ? (
+                <p className="search-pop empty-pop" role="status">
                   {looksLikeAddress(query) ? "Census did not match that address." : "No matches in this atlas."}
                 </p>
               ) : null}

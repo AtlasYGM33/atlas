@@ -14,10 +14,18 @@ type Query = { address?: string; lat?: number; lng?: number };
 
 const ENDPOINT = "https://geocoding.geo.census.gov/geocoder/geographies";
 
+export class CensusGeocoderUnavailableError extends Error {
+  constructor() {
+    super("The Census geocoder is temporarily unavailable.");
+    this.name = "CensusGeocoderUnavailableError";
+  }
+}
+
 function cleanAddress(value: string): string | null {
-  const address = Array.from(value, (character) =>
-    character.charCodeAt(0) <= 0x1f ? " " : character,
-  ).join("").replace(/\s+/g, " ").trim().slice(0, 180);
+  const address = Array.from(value, (character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127 ? " " : character;
+  }).join("").replace(/\s+/g, " ").trim().slice(0, 180);
   if (address.length < 5 || !/\d/.test(address) || !/[a-z]/i.test(address)) return null;
   return address;
 }
@@ -64,7 +72,7 @@ export async function lookupCensus(input: Query): Promise<GeocodeHit | null> {
     url.searchParams.set("y", String(lat));
   }
   const response = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { accept: "application/json" } });
-  if (!response.ok) return null;
+  if (!response.ok) throw new CensusGeocoderUnavailableError();
   const body = (await response.json()) as { result?: Record<string, unknown> };
   const result = body.result ?? {};
   if (address) {

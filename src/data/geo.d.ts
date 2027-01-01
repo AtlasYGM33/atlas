@@ -28,9 +28,11 @@ export type CountyGeom = {
 
 export type CdGeom = {
   abbr: string;
-  cd: number;
   frame: string;
+  cd: number;
   d: string;
+  cx?: number;
+  cy?: number;
 };
 
 export type GeoFile = {

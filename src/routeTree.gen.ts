@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as ApiArchiveRequestsRouteImport } from './routes/api/archive-requests'
 import { Route as ApiStripeCheckoutRouteImport } from './routes/api/stripe/checkout'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiArchiveRequestsRoute = ApiArchiveRequestsRouteImport.update({
+  id: '/api/archive-requests',
+  path: '/api/archive-requests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStripeCheckoutRoute = ApiStripeCheckoutRouteImport.update({
@@ -38,12 +44,14 @@ const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/support': typeof SupportRoute
+  '/api/archive-requests': typeof ApiArchiveRequestsRoute
   '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/support': typeof SupportRoute
+  '/api/archive-requests': typeof ApiArchiveRequestsRoute
   '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
@@ -51,18 +59,30 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/support': typeof SupportRoute
+  '/api/archive-requests': typeof ApiArchiveRequestsRoute
   '/api/stripe/checkout': typeof ApiStripeCheckoutRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/support' | '/api/stripe/checkout' | '/api/stripe/webhook'
+  fullPaths:
+    | '/'
+    | '/support'
+    | '/api/archive-requests'
+    | '/api/stripe/checkout'
+    | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/support' | '/api/stripe/checkout' | '/api/stripe/webhook'
+  to:
+    | '/'
+    | '/support'
+    | '/api/archive-requests'
+    | '/api/stripe/checkout'
+    | '/api/stripe/webhook'
   id:
     | '__root__'
     | '/'
     | '/support'
+    | '/api/archive-requests'
     | '/api/stripe/checkout'
     | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
@@ -70,6 +90,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SupportRoute: typeof SupportRoute
+  ApiArchiveRequestsRoute: typeof ApiArchiveRequestsRoute
   ApiStripeCheckoutRoute: typeof ApiStripeCheckoutRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
@@ -88,6 +109,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/archive-requests': {
+      id: '/api/archive-requests'
+      path: '/api/archive-requests'
+      fullPath: '/api/archive-requests'
+      preLoaderRoute: typeof ApiArchiveRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/stripe/checkout': {
@@ -110,6 +138,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SupportRoute: SupportRoute,
+  ApiArchiveRequestsRoute: ApiArchiveRequestsRoute,
   ApiStripeCheckoutRoute: ApiStripeCheckoutRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }

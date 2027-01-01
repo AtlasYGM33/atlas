@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CdGeom, CountyGeom, StateGeom } from "@/data/geo";
 import { SEATS, type MapMode } from "@/data/civic";
 import { governorOn } from "@/data/governors";
+import { nonOverlappingLabels } from "@/data/map-labels";
 
 export type View = { x: number; y: number; w: number; h: number };
 
@@ -154,11 +155,12 @@ export function MapCanvas({
   const userMoved = useRef(false);
   const drag = useRef<{ x: number; y: number; view: View; id: number } | null>(null);
   const [view, setView] = useState<View>({ x: -30, y: -36, w: 1060, h: 690 });
+  const [viewportWidth, setViewportWidth] = useState(1000);
   const [counties, setCounties] = useState<CountyGeom[] | null>(countyCache);
   const [districts, setDistricts] = useState<DrawnCd[] | null>(districtCache);
   const [hoverCounty, setHoverCounty] = useState<string | null>(null);
 
-  const visible = useMemo(() => geoms.filter((g) => g.frame === frame), [geoms, frame]);
+  const visible = useMemo(() => geoms.filter((g) => g.frame === frame), [frame, geoms]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -169,6 +171,7 @@ export function MapCanvas({
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (w < 48 || h < 48) return;
+      setViewportWidth(w);
       const aspect = Math.min(3.2, Math.max(0.35, w / h));
       const base = cameraBox ? fromBox(cameraBox) : boundsOf(visible);
       setView(fitAspect(base, aspect));
@@ -177,7 +180,7 @@ export function MapCanvas({
     const ro = new ResizeObserver(apply);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [cameraId, cameraBox, frame, visible]);
+  }, [cameraId, cameraBox, visible]);
 
   const countyState = (() => {
     if (view.w > 460) return null;
@@ -260,7 +263,43 @@ export function MapCanvas({
   const countyRows =
     countyState && counties ? counties.filter((c) => c.state === countyState.fips) : [];
   const districtRows = showDistricts && districts ? districts.filter((d) => d.frame === frame) : [];
-  const showDistrictLabels = Boolean(selectedAbbr) || view.w < 420;
+  const zoomLevel = boundsOf(visible).w / view.w;
+  const showCounties = Boolean(countyState && zoomLevel >= 2.3);
+  const showDistrictLabels = showDistricts && zoomLevel >= 1.8 && zoomLevel < 4.5;
+  const showCountyLabels = showCounties && zoomLevel >= 4.5 && !showFips;
+  const screenFont = (pixels: number) => (pixels * view.w) / viewportWidth;
+  const labelInView = (label: { x: number; y: number }) =>
+    label.x >= view.x - screenFont(80) &&
+    label.x <= view.x + view.w + screenFont(80) &&
+    label.y >= view.y - screenFont(20) &&
+    label.y <= view.y + view.h + screenFont(20);
+  const countyLabels = showCountyLabels
+    ? nonOverlappingLabels(
+        countyRows.map((county) => ({
+          id: county.fips,
+          text: county.fips.startsWith("22") ? `${county.name} Parish` : `${county.name} County`,
+          x: county.cx,
+          y: county.cy,
+        })).filter(labelInView),
+        screenFont(10),
+        [selectedCounty ?? "", hoverCounty ?? ""],
+      )
+    : [];
+  const districtLabels = showDistrictLabels
+    ? nonOverlappingLabels(
+        districtRows
+          .filter((district) => !selectedAbbr || district.abbr === selectedAbbr)
+          .map((district) => ({
+            id: `${district.abbr}-${district.cd}`,
+            text: district.cd === 0 ? "AL" : String(district.cd),
+            x: district.cx,
+            y: district.cy,
+          }))
+          .filter(labelInView),
+        screenFont(8),
+      )
+    : [];
+  const showStateLabels = zoomLevel < 1.8;
 
   const vacant = new Set(vacantAbbrs);
   const seats = SEATS.filter((s) => frame === "nation" && vacant.has(s.abbr));
@@ -336,9 +375,9 @@ export function MapCanvas({
         {visible.map((g) => {
           const tone = presentation(g.abbr, mapMode, vacant);
           const w = g.b[2] - g.b[0];
-          const showLabel = w >= 14 || view.w < 400;
+          const showLabel = showStateLabels && (w >= 14 || zoomLevel > 1.2);
           const gov = governorOn(asOf, g.abbr);
-          const showGov = Boolean(gov) && (w >= 34 || view.w < 480 || selectedAbbr === g.abbr);
+          const showGov = Boolean(gov) && selectedAbbr === g.abbr && zoomLevel < 1.8;
           return (
             <g key={g.abbr} data-abbr={g.abbr}>
               <path
@@ -359,7 +398,7 @@ export function MapCanvas({
                     y={showGov ? g.cy - 5 : g.cy}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={w < 28 ? 8 : 11}
+                    fontSize={screenFont(w < 28 ? 9 : 11)}
                   >
                     {g.abbr}
                   </text>
@@ -370,7 +409,7 @@ export function MapCanvas({
                       y={g.cy + 7}
                       textAnchor="middle"
                       dominantBaseline="middle"
-                      fontSize={w < 40 ? 6.5 : 8}
+                      fontSize={screenFont(w < 40 ? 7 : 8)}
                     >
                       {gov.short} {gov.party}
                     </text>
@@ -401,7 +440,7 @@ export function MapCanvas({
             </path>
           );
         })}
-        {countyRows.map((c) => (
+        {showCounties ? countyRows.map((c) => (
           <path
             key={c.fips}
             d={c.d}
@@ -416,12 +455,13 @@ export function MapCanvas({
           >
             <title>{showFips ? `${c.name} · FIPS ${c.fips}` : c.name}</title>
           </path>
-        ))}
+        )) : null}
         {frame === "nation"
           ? seats.map((s) => {
               const pt = markers[s.xKey];
               if (!pt) return null;
               const [x, y] = pt;
+              if (zoomLevel >= 1.7) return null;
               return (
                 <g key={s.id} className="vacancy-mark">
                   <circle className="glow" cx={x} cy={y} r="58" fill="url(#vacancy-glow)" />
@@ -435,6 +475,7 @@ export function MapCanvas({
               const pt = markers[s.xKey];
               if (!pt) return null;
               const [x, y] = pt;
+              if (zoomLevel >= 1.7) return null;
               const label = `${s.label} vacant`;
               const width = label.length * 5.6 + 14;
               return (
@@ -452,42 +493,37 @@ export function MapCanvas({
               );
             })
           : null}
-        {countyState && view.w < 180
-          ? countyRows
-              .filter((c) => hoverCounty === c.fips || selectedCounty === c.fips)
-              .map((c) => (
+        {countyLabels.map((label) => (
+            <text
+              key={`${label.id}-lab`}
+              className="county-label"
+              x={label.x}
+              y={label.y}
+              textAnchor="middle"
+              fontSize={screenFont(10)}
+            >
+              {label.text}
+            </text>
+        ))}
+        {showDistrictLabels
+          ? districtLabels.map((label) => (
                 <text
-                  key={`${c.fips}-lab`}
-                  className="county-label"
-                  x={c.cx}
-                  y={c.cy}
-                  textAnchor="middle"
-                >
-                  {c.name}
-                </text>
-              ))
-          : null}
-        {showDistricts && showDistrictLabels
-          ? districtRows
-              .filter((d) => !selectedAbbr || d.abbr === selectedAbbr)
-              .map((d) => (
-                <text
-                  key={`${d.abbr}-${d.cd}-lab`}
+                  key={`${label.id}-lab`}
                   className="district-label"
-                  x={d.cx}
-                  y={d.cy}
+                  x={label.x}
+                  y={label.y}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fontSize={Math.max(3.2, Math.min(7, view.w / 36))}
+                  fontSize={screenFont(8)}
                 >
-                  {d.cd === 0 ? "AL" : d.cd}
+                  {label.text}
                 </text>
               ))
           : null}
         {showFips && countyRows.length === 0
           ? visible.map((g) => {
               const w = g.b[2] - g.b[0];
-              if (w < 14 && view.w >= 400) return null;
+              if (!showStateLabels || (w < 14 && zoomLevel <= 1.2)) return null;
               return (
                 <text
                   key={`${g.abbr}-fips`}
@@ -495,7 +531,7 @@ export function MapCanvas({
                   x={g.cx}
                   y={g.cy + (w < 28 ? 9 : 13)}
                   textAnchor="middle"
-                  fontSize={w < 28 ? 5.5 : 7}
+                  fontSize={screenFont(w < 28 ? 8 : 9)}
                   strokeWidth={0.6}
                 >
                   {g.fips}
@@ -503,7 +539,7 @@ export function MapCanvas({
               );
             })
           : null}
-        {showFips
+        {showFips && showCounties
           ? countyRows.map((c) => (
               <text
                 key={`${c.fips}-fips`}
@@ -512,7 +548,7 @@ export function MapCanvas({
                 y={c.cy}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fontSize={Math.max(2.4, Math.min(6, view.w / 42))}
+                fontSize={screenFont(8)}
                 strokeWidth={0.35}
               >
                 {c.fips}

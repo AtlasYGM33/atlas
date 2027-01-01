@@ -309,7 +309,9 @@ test("cli: a non-game with a compliant card passes", () => {
 
 const readDoc = (rel) => readFileSync(join(TEMPLATE_ROOT, rel), "utf8");
 
-test("SKILL.md and AGENTS.md name the marker path and bound this script uses", { skip: !HAS_BRAND_INSTRUCTIONS }, () => {
+test("SKILL.md and AGENTS.md name the marker path and bound this script uses", {
+  skip: !HAS_BRAND_INSTRUCTIONS,
+}, () => {
   // Prose wraps, so the minute count may straddle a line break.
   const bound = new RegExp(`${OG_PENDING_MAX_AGE_MS / 60_000}\\s+minutes`);
   for (const rel of [".grok/skills/og/SKILL.md", "AGENTS.md"]) {
@@ -347,7 +349,9 @@ function prohibitionSection({ rel, label, from, until }) {
   return (from + (end === -1 ? rest : rest.slice(0, end))).replace(/[`*]/g, "").replace(/\s+/g, " ");
 }
 
-test("the sections that own the brand-task prohibition never affirm a wait", { skip: !HAS_BRAND_INSTRUCTIONS }, () => {
+test("the sections that own the brand-task prohibition never affirm a wait", {
+  skip: !HAS_BRAND_INSTRUCTIONS,
+}, () => {
   // Pinned on the shape of the prohibition, not on a negation being somewhere
   // nearby: "So: wait_tasks before the final verify, but never get_task_output"
   // keeps a negation in the sentence while instructing exactly the wait.
@@ -366,7 +370,9 @@ test("the sections that own the brand-task prohibition never affirm a wait", { s
   }
 });
 
-test("SKILL.md tells the pass to self-check with the flag this CLI accepts", { skip: !HAS_BRAND_INSTRUCTIONS }, () => {
+test("SKILL.md tells the pass to self-check with the flag this CLI accepts", {
+  skip: !existsSync(join(TEMPLATE_ROOT, ".grok/skills/og/SKILL.md")),
+}, () => {
   const skill = readDoc(".grok/skills/og/SKILL.md");
   const invocations = skill.match(/node scripts\/brand-check\.mjs[^\n`]*/g) ?? [];
   assert.ok(invocations.length > 0);
